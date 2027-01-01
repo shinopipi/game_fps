@@ -3,7 +3,7 @@ const HW=54,FZ=34;                 // half size of the grounds (east-west), and 
 const cols=[],pcols=[];            // solid boxes [x0,x1,y0,y1,z0,z1]; pcols only stop the player (window gaps)
 const sV=[],sI=[];let sN=0;
 const wr=seeded(77);
-const UVS=[1,1/3,1/4,1/2.44,1/1.2,1/1.6,1/3,1,2,1/.7,1/2,1,1/1.5,1/2.4,1/3.4,1/2.4,1/5,1,1/1.5,1];
+const UVS=[1,1/3,1/4,1/2.44,1/1.4,1/1.6,1/3,1,2,1/.7,1/1.4,1,1/4,1/2.4,1/3.4,1/2.4,1/5,1,1/1.5,1];
 const K={w:[1,1,1],white:[.90,.91,.88],cream:[.80,.77,.66],steel:[.62,.65,.67],dark:[.24,.25,.26],black:[.11,.11,.12],green:[.34,.47,.41],teal:[.30,.50,.50],wood:[.86,.80,.72],dwood:[.50,.42,.34],red:[.62,.16,.12],rust:[.55,.34,.24],sheet:[.78,.82,.80],blood:[.34,.05,.035],conc:[.78,.78,.75],brick:[.72,.66,.60],grass:[.85,.9,.8],bark:[.30,.26,.22],paper:[.85,.82,.70],blue:[.30,.42,.56]};
 function col(x,y,z,sx,sy,sz){const c=[x-sx/2,x+sx/2,y,y+sy,z-sz/2,z+sz/2];cols.push(c);return c;}
 // every free-standing box gets a small chamfer so its edges catch the light
@@ -105,7 +105,7 @@ const roomOf=(x,z)=>{for(const k in RM){const r=RM[k];if(x>r[0]&&x<r[1]&&z>r[2]&
   /* ground */
   box(0,-1,0,300,1,300,K.grass,16,{nc:1,flat:1});
   box(0,0,28.4,104,.012,7,[.75,.75,.78],2,{nc:1,flat:1,uv:.22});for(const q of[-50.6,50.6])box(q,0,0,4.4,.010,62,[.75,.75,.78],2,{nc:1,flat:1,uv:.22});for(let i=-48;i<50;i+=5)box(i,.012,28.4,2.4,.004,.14,K.white,10,{nc:1,flat:1});
-  for(const k of['A','B','C','D','E','F','G','W','V','R','Q']){const q=RM[k],pk=k==='Q';box((q[0]+q[1])/2,0,(q[2]+q[3])/2,q[1]-q[0],.012,q[3]-q[2],k==='W'?[.72,.60,.50]:pk?[.72,.72,.72]:k==='V'?[1,.96,.86]:K.w,pk?1:13,{nc:1,flat:1,uv:pk?.25:1/4.8});
+  for(const k of['A','B','C','D','E','F','G','W','V','R','Q']){const q=RM[k],pk=k==='Q';box((q[0]+q[1])/2,0,(q[2]+q[3])/2,q[1]-q[0],.012,q[3]-q[2],k==='W'?[.9,.80,.70]:K.w,pk?12:13,{nc:1,flat:1,uv:pk?.25:1/2.3});
     const H=k==='W'?6:WH;box((q[0]+q[1])/2,H,(q[2]+q[3])/2,q[1]-q[0],.35,q[3]-q[2],[.8,.8,.78],pk?1:15,{flat:1});}
   box(0,0,0,4.6,.014,17,K.conc,1,{nc:1,flat:1});box(0,.001,0,19,.016,3,K.conc,1,{nc:1,flat:1});
   /* outer walls */
@@ -217,20 +217,25 @@ const roomOf=(x,z)=>{for(const k in RM){const r=RM[k];if(x>r[0]&&x<r[1]&&z>r[2]&
 const WALLS=[{id:'sg',x:9.33,z:17.4,nx:-1,nz:0,cost:500,cell:11},{id:'smg',x:-9.33,z:17.4,nx:1,nz:0,cost:1000,cell:10},{id:'ar',x:-27.33,z:-2.6,nx:1,nz:0,cost:1500,cell:12},{id:'sr',x:27.33,z:4.6,nx:-1,nz:0,cost:1250,cell:13},{id:'lmg',x:-27.33,z:-12.5,nx:1,nz:0,cost:2250,cell:14}];
 const PERKS={tough:{n:'タフネス',d:'体力が2倍',cost:2500,x:28.1,z:16.6,nx:1,nz:0,c:[1,.32,.2],cell:15},rel:{n:'クイックリロード',d:'装填が2倍速',cost:3000,x:-28.1,z:10.6,nx:-1,nz:0,c:[.3,1,.35],cell:16},rapid:{n:'ラピッドファイア',d:'連射速度アップ',cost:2000,x:14.6,z:-22.9,nx:0,nz:1,c:[1,.7,.15],cell:17},rev:{n:'セカンドチャンス',d:'倒れても一度だけ復活',cost:500,x:-6.4,z:9.2,nx:0,nz:1,c:[.25,.7,1],cell:18}};
 const POWER={x:27.28,z:-12,nx:-1,nz:0},UPG={x:-8,z:-22.8,nx:0,nz:1,cost:5000},MBOX={x:6.2,z:-5.6,nx:0,nz:1,cost:950,st:0,t:0,id:null};
+const zCols=[],ZR=[];let zA=[sI.length,cols.length,LIT.length,LAMPS.length];
+const zEnd=()=>{ZR.push([zA[0],sI.length]);zCols.push(...cols.slice(zA[1]));for(const[a,i]of[[LIT,2],[LAMPS,3]])for(let k=zA[i];k<a.length;k++)a[k].zo=true;},zBeg=()=>{zA=[sI.length,cols.length,LIT.length,LAMPS.length];};   // things only the zombie mode uses
 for(const k in PERKS){const p=PERKS[k],X=p.nz!==0,w=.95,d=.75;for(const e of[-1,1]){const a=X?p.x+e*.36:p.x+p.nx*.39,b=X?p.z+p.nz*.39:p.z+e*.36;LAMPS.push({x:a,y:1.18,z:b,k:k==='rev'?0:1,c:p.c,s:.05,v:.62});}box(p.x,.05,p.z,X?w:d,1.9,X?d:w,p.c.map(v=>.14+v*.34),10);const f=.38;box(p.x+p.nx*f,.25,p.z+p.nz*f,X?w*.8:.03,.5,X?.03:w*.8,K.black,10,{nc:1});box(p.x+p.nx*f,.95,p.z+p.nz*f,X?.3:.05,.3,X?.05:.3,K.steel,10,{nc:1});sign(p.x+p.nx*.40,1.62,p.z+p.nz*.40,p.nx,p.nz,.88,.36,p.cell,[1.5,1.5,1.5]);box(p.x,1.95,p.z,X?w*.9:d*.9,.12,X?d*.9:w*.9,K.steel,10,{nc:1});
   light(p.x+p.nx*.9,1.5,p.z+p.nz*.9,5,p.c.map(v=>v*1.7),roomOf(p.x,p.z),1);}
+zEnd();
 for(const w of WALLS){sign(w.x,1.92,w.z,w.nx,w.nz,1.1,.28,w.cell,[1.1,1.1,1.1]);const X=w.nz!==0;box(w.x-w.nx*.005,1.1,w.z-w.nz*.005,X?1.5:.03,.66,X?.03:1.5,K.dwood,4,{nc:1,uv:.5});}
 box(POWER.x,.9,POWER.z,.2,1.1,.8,K.steel,10,{nc:1});box(POWER.x-.11,1.05,POWER.z,.03,.8,.6,K.dark,10,{nc:1});
+zBeg();
 box(UPG.x,.05,UPG.z,2.2,1.0,1,K.dark,10);box(UPG.x,1.05,UPG.z,2.3,.08,1.1,K.steel,0,{nc:1});box(UPG.x,1.13,UPG.z-.35,2.2,1.1,.25,K.black,10,{nc:1});sign(UPG.x,1.9,UPG.z-.21,0,1,1.5,.42,19,[1.5,1.5,1.5]);for(const d of[-.95,.95])cyl(UPG.x+d,1.13,UPG.z+.1,.14,.8,K.steel,0);light(UPG.x,1.8,UPG.z+.9,6,[1.5,.6,2.6],RM.F,1);
 box(MBOX.x,.04,MBOX.z,2,.62,.85,K.dwood,4,{uv:.5});for(const d of[-.7,0,.7])box(MBOX.x+d,.04,MBOX.z,.09,.64,.9,K.steel,10,{nc:1});light(MBOX.x,1.5,MBOX.z+.3,6,[.35,1.1,1.9],RM.H,0);
 
+zEnd();
 /* static geometry, split into 11 m tiles so only what is near and in view gets drawn */
-const STAT=(()=>{const C=11,bins=new Map();for(let i=0;i<sI.length;i+=3){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<3;k++){const v=sI[i+k]*12,x=sV[v],z=sV[v+2];x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}const key=x1-x0>C||z1-z0>C?'all':Math.floor((x0+x1)/2/C)+','+Math.floor((z0+z1)/2/C);let b=bins.get(key);if(!b)bins.set(key,b={I:[],x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,all:key==='all'});b.I.push(sI[i],sI[i+1],sI[i+2]);b.x0=Math.min(b.x0,x0);b.x1=Math.max(b.x1,x1);b.z0=Math.min(b.z0,z0);b.z1=Math.max(b.z1,z1);}
-  const I=new Uint32Array(sI.length),tiles=[];let o=0;for(const b of bins.values()){I.set(b.I,o);tiles.push({o:o*4,n:b.I.length,cx:(b.x0+b.x1)/2,cz:(b.z0+b.z1)/2,r:Math.hypot(b.x1-b.x0,b.z1-b.z0)/2,all:b.all});o+=b.I.length;}
+const STAT=(()=>{const C=11,bins=new Map();let zi=0;for(let i=0;i<sI.length;i+=3){const zo=ZR.some(r=>i>=r[0]&&i<r[1]);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<3;k++){const v=sI[i+k]*12,x=sV[v],z=sV[v+2];x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}const key=(zo?'z':'')+(x1-x0>C||z1-z0>C?'all':Math.floor((x0+x1)/2/C)+','+Math.floor((z0+z1)/2/C));let b=bins.get(key);if(!b)bins.set(key,b={I:[],x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,all:key.endsWith('all'),zo});b.I.push(sI[i],sI[i+1],sI[i+2]);b.x0=Math.min(b.x0,x0);b.x1=Math.max(b.x1,x1);b.z0=Math.min(b.z0,z0);b.z1=Math.max(b.z1,z1);}
+  const I=new Uint32Array(sI.length),tiles=[];let o=0;for(const b of bins.values()){I.set(b.I,o);tiles.push({o:o*4,n:b.I.length,cx:(b.x0+b.x1)/2,cz:(b.z0+b.z1)/2,r:Math.hypot(b.x1-b.x0,b.z1-b.z0)/2,all:b.all,zo:b.zo});o+=b.I.length;}
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sV),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,48,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,48,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,48,24);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,48,32);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return{vao,n:sI.length,tiles};})();
-function drawStatic(far,half,fx,fz,all){gl.bindVertexArray(STAT.vao);for(const t of STAT.tiles){if(!all&&!t.all){const dx=t.cx-P.x,dz=t.cz-P.z,d=Math.hypot(dx,dz);if(d-t.r>far)continue;if(d>t.r+1){const a=Math.acos(clamp((dx*fx+dz*fz)/d,-1,1));if(a>half+Math.asin(Math.min(1,t.r/d)))continue;}}gl.drawElements(gl.TRIANGLES,t.n,gl.UNSIGNED_INT,t.o);}}
+function drawStatic(far,half,fx,fz,all){gl.bindVertexArray(STAT.vao);for(const t of STAT.tiles){if(t.zo&&vsOn)continue;if(!all&&!t.all){const dx=t.cx-P.x,dz=t.cz-P.z,d=Math.hypot(dx,dz);if(d-t.r>far)continue;if(d>t.r+1){const a=Math.acos(clamp((dx*fx+dz*fz)/d,-1,1));if(a>half+Math.asin(Math.min(1,t.r/d)))continue;}}gl.drawElements(gl.TRIANGLES,t.n,gl.UNSIGNED_INT,t.o);}}
 
 /* ---------- collision / rays ---------- */
 function resolveXZ(o,r,y0,y1){for(let it=0;it<2;it++)for(const c of cols){if(c[2]>=y1||c[3]<=y0)continue;

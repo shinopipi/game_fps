@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>YARD ZERO — 夜の廃病院</title>
-<meta name="claude:search" content="Browser 3D first-person zombie survival shooter in Japanese, set in an abandoned hospital at night. Survive rounds, earn points per hit, open doors, buy wall weapons and perk machines, repair window barricades. Dark, realistic look; plays on phones and PC.">
+<meta name="claude:search" content="Browser 3D first-person shooter in Japanese that looks like body camera footage, set in an abandoned hospital at night. Fights 4 v 4 against computer soldiers, with a zombie survival mode too. Fisheye lens, camera shake, flashlight, REC timestamp; plays on phones and PC.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -77,6 +77,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
 #how{font-size:14px;line-height:1.65;margin-top:16px;color:#d5d9d6}#how summary{font-size:16px;font-weight:700;padding:6px 0;color:#fff}#how p{margin:6px 0}#how b{color:#ffd35a}
 #best{font-size:15px;color:#ffd35a;margin-top:10px}#inst{display:none;font-size:13px;line-height:1.6;opacity:.75;margin-top:12px}
 @media(orientation:portrait){#root:not(.rot) #menu{background:linear-gradient(rgba(5,7,9,.25),rgba(5,7,9,.92) 45%)}}
+.row select{flex:1;font:600 16px/1.2 inherit;font-family:inherit;color:#fff;background:#14181b;border:1px solid rgba(255,255,255,.28);border-radius:4px;padding:8px}.vsr{display:none}.vs .vsr{display:flex}.vs #round:before{content:""!important}.vs #bKnife{}
+#aimbox{inset:0}#aimbox>*{position:absolute}
+#rec{display:none;right:calc(var(--sr) + 16px);top:calc(var(--st) + 12px);text-align:right;font:600 14px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#f3f5f2;text-shadow:0 0 3px #000,0 1px 2px #000}#rec b{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff2a1c;margin-right:7px;animation:rc 1.4s steps(1) infinite}@keyframes rc{50%{opacity:.12}}
+.body #rec{display:block}.body #radar{display:none}
+.body #info{left:calc(var(--sl) + 16px);top:calc(var(--st) + 10px);display:flex;gap:12px;align-items:baseline;opacity:0;transition:opacity .5s}.body #info #hpbar,.body #info #left{display:none}.body #round{font-size:20px;color:#e6e8e4;text-shadow:0 1px 2px #000}.body #round:before{content:"ラウンド ";font-size:13px;font-weight:600}.body #pts{font-size:18px;font-weight:600}
+.body #perks{top:calc(var(--st) + 42px);left:calc(var(--sl) + 16px);opacity:0;transition:opacity .5s}.body #perks i{width:20px;height:20px;font-size:11px}
+.body #ammo{top:calc(var(--st) + 54px);right:calc(var(--sr) + 16px);opacity:0;transition:opacity .5s}.body #ammo .n{font-size:22px;font-weight:600}.body #ammo .n i{font-size:14px}.body #wname,.body #w2,.body #nades{display:none}
+.body #hud.show #info,.body #hud.show #ammo,.body #hud.show #perks{opacity:.85}
+.body #xh i{display:none}.body #xh:after{content:"";position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 2px #000}
+.body #bPause{right:auto;left:calc(var(--sl) + 14px);top:calc(var(--st) + 74px);opacity:.55}.body .tb{background:rgba(12,15,17,.22);border-color:rgba(255,255,255,.26);color:rgba(244,246,242,.72)}.body #bFire,.body #bFire2{background:rgba(150,24,14,.26)}.body #bPick{background:rgba(255,211,90,.45)}
+.body #bigR{font-size:84px}.body #msg{font-size:21px}
 </style>
 </head>
 <body>
@@ -88,7 +99,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
   <div id="info"><div id="round">1</div><div id="pts">500</div><div id="hpbar"><div id="hpfill"></div></div><div id="left"></div></div>
   <div id="perks"></div>
   <div id="ammo"><div class="n"><span id="aMag">15</span><i id="aRes">90</i></div><div id="wname"></div><div id="w2"></div><div id="nades"></div></div>
-  <div id="xh"><i></i><i></i><i></i><i></i></div><div id="hit"></div><div id="pops"></div><div id="dir"><i></i></div>
+  <div id="aimbox"><div id="xh"><i></i><i></i><i></i><i></i></div><div id="hit"></div></div><div id="pops"></div>
+  <div id="rec"><div><b></b>REC</div><span id="recT"></span></div><div id="dir"><i></i></div>
   <div id="bigR"></div><div id="msg"></div><div id="hint"></div><div id="pick"></div>
 </div>
 <div id="touchL" class="layer" style="display:none"><div id="stick"><i></i></div></div>
@@ -103,11 +115,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
   <div id="stats"></div>
   <button id="go">出撃</button>
   <div id="best"></div>
+  <label class="row"><span>モード</span><select id="mode"><option value="vs">対人戦（4対4）</option><option value="z">ゾンビ</option></select></label>
+  <label class="row vsr"><span>武器</span><select id="gunSel"><option value="ar">カービン</option><option value="smg">サブマシンガン</option><option value="sg">ショットガン</option><option value="sr">スナイパーライフル</option><option value="lmg">ライトマシンガン</option></select></label>
+  <label class="row vsr"><span>相手の強さ</span><select id="lvl"><option value="0.6">弱い</option><option value="1" selected>普通</option><option value="1.5">強い</option></select></label>
   <label class="row"><span>視点感度</span><input id="sens" type="range" min="0.4" max="2.2" step="0.05" value="1"></label>
+  <label class="row"><input id="body" type="checkbox" checked><span>ボディカメラ風の映像</span></label>
+  <label class="row"><span>カメラの揺れ</span><input id="shk" type="range" min="0" max="1.5" step="0.1" value="1"></label>
   <label class="row"><input id="auto" type="checkbox"><span>オート射撃（照準が合うと自動で撃つ）</span></label>
   <label class="row"><input id="land" type="checkbox" checked><span>横画面に固定</span></label>
   <details id="how"><summary>遊び方と操作</summary>
-    <p><b>ポイント</b>　命中+10、撃破+60、頭+100、ナイフ+130。貯めて扉、壁の武器、強化マシンに使います。</p>
+    <p><b>対人戦</b>　青い腕章と頭上の青い点が味方、赤い腕章が敵です。数発で倒れます。倒されても数秒で復帰します。壁の武器は自由に取れます。</p>
+    <p><b>ゾンビのポイント</b>　命中+10、撃破+60、頭+100、ナイフ+130。貯めて扉、壁の武器、強化マシンに使います。</p>
     <p><b>窓</b>　ゾンビは板を剥がして入ってきます。近くで「使う」を長押しすると直せます。</p>
     <p><b>電源</b>　北東のボイラー室にあります。入れると能力マシンと武器強化（手術室）が動きます。</p>
     <p><b>スマホ</b>　左ドラッグ＝移動（大きく前でダッシュ）、右ドラッグ＝視点。ダッシュ中に「屈む」でスライディング。「狙う」を押すと近くの敵に照準が吸い付きます。</p>
@@ -118,10 +136,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
 </div>
 <script src="js/zombies.js"></script>
 <script src="js/guns.js"></script>
+<script src="js/soldiers.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>
 <script src="js/models.js"></script>
+<script src="js/versus.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
