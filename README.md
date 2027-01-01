@@ -1,28 +1,11 @@
-# YARD ZERO
+# YARD ZERO — 夜の廃病院
 
-ブラウザで遊べる3D FPS（モンスター掃討戦）。WebGL2だけで動き、外部ライブラリは使っていません。
+ブラウザで遊ぶ3DゾンビサバイバルFPS（WebGL2、外部ライブラリなし）。
 
-**遊ぶ：** https://shinopipi.github.io/game_fps/
+- `index.html` 画面とメニュー
+- `js/gfx.js` 描画、`js/world.js` マップ、`js/game.js` ゲームの仕組み、`js/models.js` 銃とゾンビの動き、`js/main.js` 表示と操作
+- `js/zombies.js`, `js/guns.js` ゾンビ・手・銃の3Dモデル（`tools/mkzombie.py`, `tools/mkguns.py` で生成、共通処理は `tools/bake.py`）
+- `tex/` 素材画像（`z*` ゾンビと手、`g*` 銃、`h*` 床・壁など = `tools/mktex_hi.py`、17〜18 = `tools/mktex_hospital.py`）
+- `sw.js`, `manifest.webmanifest` ホーム画面アプリ用
 
-## iPhoneでアプリとして使う
-
-1. 上のURLをSafariで開く
-2. 共有ボタン →「ホーム画面に追加」
-3. ホーム画面の「YARD ZERO」アイコンから起動（全画面・横画面で遊べます）
-
-一度起動すればオフラインでも遊べます。
-
-## 操作
-
-- **スマホ**：左側ドラッグ＝移動／右側ドラッグ＝視点／射撃・ADS・装填・切替・拾う・跳ぶ・屈むはボタン
-- **PC**：WASD・マウス・左クリック＝射撃・右クリック＝ADS・R＝装填・Q＝武器切替・E＝拾う・Shift＝ダッシュ・Space＝ジャンプ・C＝しゃがみ
-
-## ファイル
-
-- `index.html` … ゲーム本体（描画・ゲームロジック・UIすべて）
-- `tex/` … 素材テクスチャ（`a*.jpg` 色、`n*.jpg` 凹凸と光沢）
-- `manifest.webmanifest`, `sw.js`, `icons/` … ホーム画面アプリ化とオフライン対応
-
-## 更新したとき
-
-`sw.js` の `CACHE` の番号（`yard-zero-v1`）を1つ上げると、インストール済みのアプリにも新しいファイルが確実に届きます。
+手元で動かすときは `python3 -m http.server` などで配信して開きます。
