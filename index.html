@@ -78,6 +78,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
 #best{font-size:15px;color:#ffd35a;margin-top:10px}#inst{display:none;font-size:13px;line-height:1.6;opacity:.75;margin-top:12px}
 @media(orientation:portrait){#root:not(.rot) #menu{background:linear-gradient(rgba(5,7,9,.25),rgba(5,7,9,.92) 45%)}}
 .row select{flex:1;font:600 16px/1.2 inherit;font-family:inherit;color:#fff;background:#14181b;border:1px solid rgba(255,255,255,.28);border-radius:4px;padding:8px}.vsr{display:none}.vs .vsr{display:flex}.vs #round:before{content:""!important}.vs #bKnife{}
+#root .tb{background:rgba(12,15,17,.40);border-color:rgba(255,255,255,.50);color:#fff;text-shadow:0 1px 2px #000}#root #bFire,#root #bFire2{background:rgba(160,26,14,.46);border-color:rgba(255,150,130,.7)}#root #bAds{background:rgba(30,70,110,.46);border-color:rgba(150,205,255,.65)}#root #bPick{background:rgba(190,140,20,.62);border-color:#ffd35a}
+#root #bNade,#root #bKnife,#root #bSw{background:rgba(12,15,17,.28)}.tb:after{content:"";position:absolute;inset:-9px;border-radius:50%}.tb.dn{transform:scale(.92);filter:brightness(1.9)}#root .tb.on{background:rgba(70,150,230,.62)}.tb.off{display:none!important}
+.edit .tb{display:flex!important;opacity:1!important}.edit .tb.off{opacity:.4!important}.tb.sel{outline:3px solid #ffd35a;outline-offset:4px}
+#edit{position:absolute;left:calc(var(--sl) + 20px);top:calc(var(--st) + 18px);width:300px;max-width:44%;display:none;flex-direction:column;gap:10px;background:rgba(8,11,13,.9);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:14px;font-size:15px;line-height:1.5;z-index:5}#edit input{width:100%;accent-color:#ffd35a}#edit .b{display:flex;gap:10px}.sb{flex:1;min-height:44px;font:700 15px/1.2 inherit;font-family:inherit;color:#fff;background:#23292d;border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:8px}#eDone{background:#b5200f;border-color:#b5200f}
+#root #ammo{right:calc(var(--sr) + 206px);top:calc(var(--st) + 10px)}
 #aimbox{inset:0}#aimbox>*{position:absolute}
 #rec{display:none;right:calc(var(--sr) + 16px);top:calc(var(--st) + 12px);text-align:right;font:600 14px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#f3f5f2;text-shadow:0 0 3px #000,0 1px 2px #000}#rec b{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff2a1c;margin-right:7px;animation:rc 1.4s steps(1) infinite}@keyframes rc{50%{opacity:.12}}
 .body #rec{display:block}.body #radar{display:none}
@@ -109,6 +114,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
   <div class="tb" id="bKnife">ナイフ</div><div class="tb" id="bNade">投擲</div><div class="tb" id="bPick">使う</div><div class="tb" id="bJump">跳ぶ</div><div class="tb" id="bCr">屈む</div>
 </div>
 <div class="layer"><div id="bPause">II</div></div>
+<div id="edit"><div>ボタンを指で動かせます。選択中：<b id="eName"></b></div><label>大きさ<input id="eSize" type="range" min="22" max="64" step="1"></label><div class="b"><button id="eReset" class="sb">元に戻す</button><button id="eDone" class="sb">完了</button></div></div>
 <div id="menu" class="layer"><div id="card">
   <h1>YARD ZERO<small>夜の廃病院</small></h1>
   <div class="sub" id="sub">ゾンビの群れから何ラウンド生き残れるか</div>
@@ -122,6 +128,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
   <label class="row"><input id="body" type="checkbox" checked><span>ボディカメラ風の映像</span></label>
   <label class="row"><span>カメラの揺れ</span><input id="shk" type="range" min="0" max="1.5" step="0.1" value="1"></label>
   <label class="row"><input id="auto" type="checkbox"><span>オート射撃（照準が合うと自動で撃つ）</span></label>
+  <label class="row"><input id="lf2" type="checkbox"><span>左側にも射撃ボタンを出す</span></label>
+  <div class="row"><button id="eOpen" class="sb">ボタンの位置と大きさを変える</button></div>
   <label class="row"><input id="land" type="checkbox" checked><span>横画面に固定</span></label>
   <details id="how"><summary>遊び方と操作</summary>
     <p><b>対人戦</b>　青い腕章と頭上の青い点が味方、赤い腕章が敵です。数発で倒れます。倒されても数秒で復帰します。壁の武器は自由に取れます。</p>

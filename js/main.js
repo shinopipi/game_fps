@@ -167,7 +167,7 @@ $('go').addEventListener('click',start);
 const keep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
 $('sens').addEventListener('input',e=>{sens=+e.target.value;keep('yz_sens',sens);});
 $('land').addEventListener('change',e=>{forceLand=e.target.checked;keep('yz_land',forceLand?1:0);layout();});
-$('auto').addEventListener('change',e=>{autoFire=e.target.checked;keep('yz_auto',autoFire?1:0);$('bFire2').style.display=autoFire?'none':'';});
+$('auto').addEventListener('change',e=>{autoFire=e.target.checked;keep('yz_auto',autoFire?1:0);placeButtons();});
 try{const s=+localStorage.getItem('yz_sens');if(s){sens=s;$('sens').value=s;}const b=+localStorage.getItem('yz_round');if(b)$('best').textContent='自己ベスト　ラウンド '+b;if(localStorage.getItem('yz_land')==='0'){forceLand=false;$('land').checked=false;}if(localStorage.getItem('yz_auto')==='1'){autoFire=true;$('auto').checked=true;}}catch(e){}
 $('body').addEventListener('change',e=>{bodyCam=e.target.checked;keep('yz_body',bodyCam?1:0);setStyle();});
 $('shk').addEventListener('input',e=>{shakeAmt=+e.target.value;keep('yz_shake',shakeAmt);});
@@ -196,7 +196,7 @@ document.addEventListener('mousemove',e=>{if(state!=='play'||fromTouch(e))return
 document.addEventListener('mousedown',e=>{if(state!=='play'||fromTouch(e))return;if(e.target.closest&&e.target.closest('#btns,#bPause,#menu'))return;initAudio();if(!locked)lock();if(e.button===0)inp.fire=true;if(e.button===2)setAds(true);});
 document.addEventListener('mouseup',e=>{if(fromTouch(e))return;if(e.button===0)inp.fire=false;if(e.button===2)setAds(false);});
 const TL=$('touchL'),stick=$('stick');let joyId=null,jox=0,joy=0;const lookP=new Map();
-function touchOn(){if(!isTouch){isTouch=true;layout();setUI();}}
+function touchOn(){if(!isTouch){isTouch=true;layout();placeButtons();setUI();}}
 if(matchMedia('(pointer:coarse)').matches)isTouch=true;
 TL.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();initAudio();
   if(e.pointerType==='mouse')return;
@@ -211,16 +211,28 @@ TL.addEventListener('pointermove',e=>{if(state!=='play')return;
 const tEnd=e=>{if(e.pointerType==='mouse')return;lastTouch=performance.now();
   if(e.pointerId===joyId){joyId=null;inp.mx=inp.my=inp.joyMag=0;stick.style.display='none';}lookP.delete(e.pointerId);};
 TL.addEventListener('pointerup',tEnd);TL.addEventListener('pointercancel',tEnd);
+/* ---------- touch buttons: centre measured from the bottom corner, radius; the player can move and resize them ---------- */
+const BT0={bFire:[86,112,47],bAds:[200,76,37],bJump:[50,218,29],bRel:[138,218,29],bCr:[296,50,31],bSw:[226,172,28],bPick:[314,146,37],bNade:[50,300,26],bKnife:[130,300,26],bFire2:[62,236,34]};
+const LEFTB={bFire2:1};let BT=JSON.parse(JSON.stringify(BT0)),editing=false,selB=null,left2=false;
+try{const q=JSON.parse(localStorage.getItem('yz_btn')||'null');if(q)for(const k in BT0)if(Array.isArray(q[k])&&q[k].length===3&&q[k].every(Number.isFinite))BT[k]=q[k];left2=localStorage.getItem('yz_left2')==='1';$('lf2').checked=left2;}catch(e){}
+const btK=()=>clamp(VH/390,.78,1.25);
+function placeButtons(){const k=btK();for(const id in BT){const[x,y,r]=BT[id],s=$(id).style,c=`calc(var(--${LEFTB[id]?'sl':'sr'}) * .6 + ${((x-r)*k).toFixed(1)}px)`;s.width=s.height=(r*2*k).toFixed(1)+'px';s.bottom=`calc(var(--sb) * .5 + ${((y-r)*k).toFixed(1)}px)`;if(LEFTB[id]){s.left=c;s.right='auto';}else{s.right=c;s.left='auto';}s.fontSize=clamp(r*k*.42,11,20).toFixed(1)+'px';}$('bFire2').classList.toggle('off',!left2||autoFire);}
+function editButtons(on){editing=on;$('root').classList.toggle('edit',on);if(on){isTouch=true;layout();placeButtons();$('menu').style.display='none';$('btns').style.display='block';$('edit').style.display='flex';pickB($('bFire'));}else{try{localStorage.setItem('yz_btn',JSON.stringify(BT));}catch(e){}$('edit').style.display='none';if(selB)selB.classList.remove('sel');selB=null;setUI();}}
+function pickB(el){if(selB)selB.classList.remove('sel');selB=el;el.classList.add('sel');$('eSize').value=BT[el.id][2];$('eName').textContent=el.textContent;}
+$('eSize').addEventListener('input',e=>{if(selB){BT[selB.id][2]=+e.target.value;placeButtons();}});
+$('eDone').addEventListener('click',()=>editButtons(false));$('eReset').addEventListener('click',()=>{BT=JSON.parse(JSON.stringify(BT0));placeButtons();pickB(selB||$('bFire'));});
+$('eOpen').addEventListener('click',()=>editButtons(true));$('lf2').addEventListener('change',e=>{left2=e.target.checked;keep('yz_left2',left2?1:0);placeButtons();});
+addEventListener('resize',()=>setTimeout(placeButtons,60));
 function btn(id,down,up,drag){const el=$(id);let pid=null,lx=0,ly=0;
-  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.pointerType!=='mouse'){lastTouch=performance.now();touchOn();}initAudio();pid=e.pointerId;lx=LX(e);ly=LY(e);try{el.setPointerCapture(pid);}catch(_){}down&&down(el);});
-  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!drag)return;const x=LX(e),y=LY(e);look(x-lx,y-ly,.0052);lx=x;ly=y;});
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;up&&up(el);};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(editing){pid=e.pointerId;lx=LX(e);ly=LY(e);try{el.setPointerCapture(pid);}catch(_){}pickB(el);return;}el.classList.add('dn');if(e.pointerType!=='mouse'){lastTouch=performance.now();touchOn();}initAudio();pid=e.pointerId;lx=LX(e);ly=LY(e);try{el.setPointerCapture(pid);}catch(_){}down&&down(el);});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(editing){const x=LX(e),y=LY(e),k=btK(),q=BT[id];q[0]=clamp(q[0]+(x-lx)/k*(LEFTB[id]?1:-1),q[2],VW/k-q[2]);q[1]=clamp(q[1]-(y-ly)/k,q[2],VH/k-q[2]);lx=x;ly=y;placeButtons();return;}if(!drag)return;const x=LX(e),y=LY(e);look(x-lx,y-ly,.0052);lx=x;ly=y;});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('dn');if(editing)return;up&&up(el);};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 btn('bFire',()=>inp.fire=true,()=>inp.fire=false,true);btn('bFire2',()=>inp.fire=true,()=>inp.fire=false,false);
 btn('bAds',()=>setAds(!P.ads),null,true);btn('bRel',startReload);btn('bJump',()=>inp.jump=true,null,true);btn('bSw',switchWeapon);btn('bPick',()=>{inp.pick=true;inp.use=true;},()=>inp.use=false,true);
 btn('bCr',crouchKey);btn('bKnife',knife,null,true);btn('bNade',nade,null,true);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
-gl.clearColor(0,0,0,0);if(isTouch)rscale=.85;layout();if(autoFire)$('bFire2').style.display='none';
+gl.clearColor(0,0,0,0);if(isTouch)rscale=.85;layout();placeButtons();
 $('go').disabled=true;$('go').textContent='読み込み中…';const ldT=setInterval(()=>{if(!$('go').disabled){clearInterval(ldT);return;}$('go').textContent='読み込み中 '+Math.round(loadN/76*100)+'%';},150);Promise.all([loadSkins(),loadBaked()]).then(()=>{$('go').disabled=false;if(state==='menu')$('go').textContent='出撃';});
 menuScene();setUI();requestAnimationFrame(frame);
 const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)||navigator.standalone;
