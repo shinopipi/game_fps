@@ -70,7 +70,7 @@ function drawProps(L,G){GW.length=0;const bx=(m,sx,sy,sz,c)=>L.push({mesh:BOX,m:
     G.push({x:MBOX.x,y:.9,z:MBOX.z,s:2.4,c:[.25,.75,1],a:.10+op*.25});
     if(MBOX.st){const id=MBOX.st===2?MBOX.id:BOXW[(MBOX.t*9|0)%BOXW.length],y=MBOX.st===1?.5+Math.min(1,MBOX.t/2)*.75:1.25-Math.max(0,MBOX.t-6)*.12;gun(GW,ry(mat.T(MBOX.x,y,MBOX.z),Math.PI/2+(MBOX.st===2?Math.sin(time)*.2:0)),id,{rl:-1,pump:0},0);}}
   for(const w of WALLS){if(Math.hypot(w.x-P.x,w.z-P.z)>24)continue;gun(GW,ry(mat.T(w.x+w.nx*.06,1.44,w.z+w.nz*.06),Math.atan2(-w.nx,-w.nz)+Math.PI/2),w.id,{rl:-1,pump:0},0);G.push({x:w.x+w.nx*.2,y:1.45,z:w.z+w.nz*.2,s:1.7,c:[.6,.8,1],a:.05});}
-  {const h=rx(rz(mat.T(POWER.x-.16,1.45,POWER.z),0),0),q=rz(h,power?2.5:.5);bx(tr(q,-.0,.14,0),.04,.3,.05,C4([.75,.12,.08],10));}
+  if(MAP.id==='hosp'){const h=rx(rz(mat.T(POWER.x-.16,1.45,POWER.z),0),0),q=rz(h,power?2.5:.5);bx(tr(q,-.0,.14,0),.04,.3,.05,C4([.75,.12,.08],10));}
   for(const p of pickups){const y=1.0+Math.sin(p.t*2.4)*.07,b=p.t>20&&Math.sin(p.t*14)>.3?.3:1;let m=ry(mat.T(p.x,y,p.z),p.t*1.7);const c=C4([.35*b,1.1*b,.45*b]),o=(x,yy,z,sx,sy,sz,M=BOX)=>L.push({mesh:M,m:sc(tr(m,x,yy,z),sx,sy,sz),c:[c[0],c[1],c[2],10],em:1,k:.42});
     if(p.k==='max'){o(0,-.05,0,.4,.22,.24);for(const d of[-.11,0,.11]){o(d,.14,0,.07,.16,.07,CYL);o(d,.24,0,.065,.1,.065,SPH);}}
     else if(p.k==='ik'){o(0,.06,0,.3,.3,.3,SPH);o(0,-.12,-.02,.17,.13,.17);L.push({mesh:SPH,m:sc(tr(m,-.07,.05,-.125),.09,.09,.06),c:[.02,.05,.02,10]},{mesh:SPH,m:sc(tr(m,.07,.05,-.125),.09,.09,.06),c:[.02,.05,.02,10]});}

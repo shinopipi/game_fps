@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>YARD ZERO — 夜の廃病院</title>
-<meta name="claude:search" content="Browser 3D first-person shooter in Japanese that looks like body camera footage, set in an abandoned hospital at night. Fights 4 v 4 against computer soldiers, with a zombie survival mode too. Fisheye lens, camera shake, flashlight, REC timestamp; plays on phones and PC.">
+<title>YARD ZERO — ボディカメラFPS</title>
+<meta name="claude:search" content="Browser 3D first-person shooter in Japanese that looks like body camera footage, set in an abandoned hospital and ten other maps, from a container port to a desert village. Fights 4 v 4 against computer soldiers, with a zombie survival mode too. Fisheye lens, camera shake, flashlight, REC timestamp; plays on phones and PC.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -116,16 +116,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
 <div class="layer"><div id="bPause">II</div></div>
 <div id="edit"><div>ボタンを指で動かせます。選択中：<b id="eName"></b></div><label>大きさ<input id="eSize" type="range" min="22" max="64" step="1"></label><div class="b"><button id="eReset" class="sb">元に戻す</button><button id="eDone" class="sb">完了</button></div></div>
 <div id="menu" class="layer"><div id="card">
-  <h1>YARD ZERO<small>夜の廃病院</small></h1>
+  <h1>YARD ZERO<small id="mapN">夜の廃病院</small></h1>
   <div class="sub" id="sub">ゾンビの群れから何ラウンド生き残れるか</div>
   <div id="stats"></div>
   <button id="go">出撃</button>
   <div id="best"></div>
   <label class="row"><span>モード</span><select id="mode"><option value="vs">対人戦（4対4）</option><option value="z">ゾンビ</option></select></label>
+  <label class="row vsr"><span>マップ</span><select id="map"></select></label>
   <label class="row vsr"><span>武器</span><select id="gunSel"><option value="ar">カービン</option><option value="smg">サブマシンガン</option><option value="sg">ショットガン</option><option value="sr">スナイパーライフル</option><option value="lmg">ライトマシンガン</option></select></label>
   <label class="row vsr"><span>相手の強さ</span><select id="lvl"><option value="0.6">弱い</option><option value="1" selected>普通</option><option value="1.5">強い</option></select></label>
   <label class="row"><span>視点感度</span><input id="sens" type="range" min="0.4" max="2.2" step="0.05" value="1"></label>
   <label class="row"><input id="body" type="checkbox" checked><span>ボディカメラ風の映像</span></label>
+  <label class="row"><span>明るさ</span><input id="bri" type="range" min="0.7" max="2" step="0.05" value="1.15"></label>
   <label class="row"><span>カメラの揺れ</span><input id="shk" type="range" min="0" max="1.5" step="0.1" value="1"></label>
   <label class="row"><input id="auto" type="checkbox"><span>オート射撃（照準が合うと自動で撃つ）</span></label>
   <label class="row"><input id="lf2" type="checkbox"><span>左側にも射撃ボタンを出す</span></label>
@@ -149,6 +151,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0d0f;color:#e8e6d
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>
 <script src="js/models.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/versus.js"></script>
 <script src="js/main.js"></script>
 </body>

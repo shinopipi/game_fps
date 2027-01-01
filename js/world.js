@@ -2,7 +2,7 @@
 const HW=54,FZ=34;                 // half size of the grounds (east-west), and the fence north-south
 const cols=[],pcols=[];            // solid boxes [x0,x1,y0,y1,z0,z1]; pcols only stop the player (window gaps)
 const sV=[],sI=[];let sN=0;
-const wr=seeded(77);
+let wr=seeded(77);
 const UVS=[1,1/3,1/4,1/2.44,1/1.4,1/1.6,1/3,1,2,1/.7,1/1.4,1,1/4,1/2.4,1/3.4,1/2.4,1/5,1,1/1.5,1];
 const K={w:[1,1,1],white:[.90,.91,.88],cream:[.80,.77,.66],steel:[.62,.65,.67],dark:[.24,.25,.26],black:[.11,.11,.12],green:[.34,.47,.41],teal:[.30,.50,.50],wood:[.86,.80,.72],dwood:[.50,.42,.34],red:[.62,.16,.12],rust:[.55,.34,.24],sheet:[.78,.82,.80],blood:[.34,.05,.035],conc:[.78,.78,.75],brick:[.72,.66,.60],grass:[.85,.9,.8],bark:[.30,.26,.22],paper:[.85,.82,.70],blue:[.30,.42,.56]};
 function col(x,y,z,sx,sy,sz){const c=[x-sx/2,x+sx/2,y,y+sy,z-sz/2,z+sz/2];cols.push(c);return c;}
@@ -14,7 +14,7 @@ const BVI=(()=>{const id=new Map(),K_=[];let n=0;for(let a=0;a<3;a++)for(const s
   for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1]){const g=[x,y,z];tri(G(0,g),G(1,g),G(2,g));}return{K:K_,T};})();
 const FUV=[[2,1],[0,2],[0,1]];
 function box(x,y,z,sx,sy,sz,c,layer,o={}){ // x,z center, y bottom
-  const j=o.flat?1:.93+wr()*.14,cr=c[0]*j,cg=c[1]*j,cb=c[2]*j,s=o.uv||UVS[layer],cy=y+sy/2,fl=layer===14||layer===18?-1:1,ca=Math.cos(o.r||0),sa=Math.sin(o.r||0),mn=Math.min(sx,sy,sz),b=o.flat||layer===14||layer===15||layer===13||mn<.02||Math.max(sx,sy,sz)>6?0:Math.min(.014,mn*.22),h=[sx/2,sy/2,sz/2];
+  const j=o.flat?1:.93+wr()*.14,cr=c[0]*j,cg=c[1]*j,cb=c[2]*j,s=o.uv||UVS[layer],cy=y+sy/2,fl=layer===14||layer===18||layer===11?-1:1,ca=Math.cos(o.r||0),sa=Math.sin(o.r||0),mn=Math.min(sx,sy,sz),b=o.flat||layer===14||layer===15||layer===13||layer===11||mn<.02||Math.max(sx,sy,sz)>6?0:Math.min(.014,mn*.22),h=[sx/2,sy/2,sz/2];
   for(const[a,g]of BVI.K){const l=g.map((v,k)=>v*(k===a?h[k]:h[k]-b)),n=[0,0,0];n[a]=g[a];const q=[x+l[0],cy+l[1],z+l[2]],f=FUV[a];
     sV.push(x+l[0]*ca+l[2]*sa,cy+l[1],z-l[0]*sa+l[2]*ca,n[0]*ca+n[2]*sa,n[1],-n[0]*sa+n[2]*ca,q[f[0]]*s,q[f[1]]*s*(f[1]===1?fl:1),cr,cg,cb,layer);}
   const T=BVI.T,N=b?T.length:36;for(let i=0;i<N;i++)sI.push(sN+T[i]);sN+=24;
@@ -29,16 +29,16 @@ const LIT=[];
 function light(x,y,z,r,c,b,k=0){LIT.push({x,y,z,r,c:c.map(v=>v*1.25),b,k,ph:wr()*99});}
 const WH=3.4,WT=.3,doors=[],wins=[];
 function wall(axis,f,a0,a1,ops=[],o={}){const h=o.h||WH,ly=o.l??14,cc=o.c||K.w;let cur=a0;ops=ops.slice().sort((p,q)=>p[0]-q[0]);
-  const seg=(a,b,y0,y1)=>{if(b-a<.01||y1-y0<.01)return;if(y1>WH+.01&&y0<WH-.01){seg(a,b,y0,WH);seg(a,b,WH,y1);return;}const m=(a+b)/2,l=b-a,up=y0>=WH-.01,C=up?[.78,.74,.62]:cc,Y=up?1:ly;if(axis==='x')box(m,y0,f,l,y1-y0,WT,C,Y,{uv:up?.2:0,flat:up});else box(f,y0,m,WT,y1-y0,l,C,Y,{uv:up?.2:0,flat:up});};
+  const seg=(a,b,y0,y1)=>{if(b-a<.01||y1-y0<.01)return;if(o.mono){const m=(a+b)/2,l=b-a,q={uv:o.uv||1/3.4,flat:true};if(axis==='x')box(m,y0,f,l,y1-y0,WT,cc,ly,q);else box(f,y0,m,WT,y1-y0,l,cc,ly,q);return;}if(y1>WH+.01&&y0<WH-.01){seg(a,b,y0,WH);seg(a,b,WH,y1);return;}const m=(a+b)/2,l=b-a,up=y0>=WH-.01,C=up?[.78,.74,.62]:cc,Y=up?1:ly;if(axis==='x')box(m,y0,f,l,y1-y0,WT,C,Y,{uv:up?.2:ly===11?1/3.4:0,flat:up});else box(f,y0,m,WT,y1-y0,l,C,Y,{uv:up?.2:ly===11?1/3.4:0,flat:up});};
   const trim=(m,y,l,hh,t,c)=>{if(axis==='x')box(m,y,f,l,hh,t,c,10,{nc:1});else box(f,y,m,t,hh,l,c,10,{nc:1});};
   for(const[a,b,k,info]of ops){seg(cur,a,0,h);const m=(a+b)/2;
     if(k==='win'){seg(a,b,0,.85);seg(a,b,2.35,h);trim(m,.82,b-a+.2,.07,.44,K.cream);trim(m,2.33,b-a+.2,.1,.4,K.cream);trim(a,.85,.1,1.5,.38,K.cream);trim(b,.85,.1,1.5,.38,K.cream);
       const x=axis==='x'?m:f,z=axis==='x'?f:m;pcols.push(axis==='x'?[a,b,0,WH,f-.15,f+.15]:[f-.15,f+.15,0,WH,a,b]);wins.push({id:wins.length,x,z,axis,nx:info[0],nz:info[1],boards:6,tear:0,seed:wr()*99,bt:[]});}
-    else{seg(a,b,2.35,h);trim(m,2.33,b-a+.16,.1,.42,K.green);trim(a,0,.12,2.36,.4,K.green);trim(b,0,.12,2.36,.4,K.green);
+    else{seg(a,b,2.35,h);if(h<2.4)continue;trim(m,2.33,b-a+.16,.1,.42,FRM);trim(a,0,.12,2.36,.4,FRM);trim(b,0,.12,2.36,.4,FRM);
       if(k==='door')doors.push({id:doors.length,x:axis==='x'?m:f,z:axis==='x'?f:m,axis,a,b,cost:info,open:false,t:0,c:col(axis==='x'?m:f,0,axis==='x'?f:m,axis==='x'?b-a:WT,2.35,axis==='x'?WT:b-a)});}
     cur=b;}
   seg(cur,a1,0,h);
-  // skirting
+  if(NOSK)return;  // skirting
   let c2=a0;for(const[a,b,k]of ops){if(k!=='win'){trim((c2+a)/2,0,a-c2,.12,.36,K.dwood);c2=b;}}trim((c2+a1)/2,0,a1-c2,.12,.36,K.dwood);}
 /* smooth shapes */
 const mC20=mkCyl(20),mS2=mkSph(18,12);
@@ -101,7 +101,13 @@ function curtain(x,z,l,ax='z'){const sd=wr()*9,Q=(d,y,o)=>ax==='z'?[x+o,y,z+d]:[
   grid(70,8,(u,v)=>{const d=(u-.5)*l,h=.32+.05*Math.sin(d*5+sd)+(1-v)*(1.88-.05*Math.sin(d*5+sd)),k=.035+.03*v;return Q(d,h,Math.sin(u*l*13+sd+Math.sin(v*3+u*9)*.4)*k+Math.sin(u*l*31+sd)*.008);},K.sheet,18,1.6,1);}
 const RM={A:[-9.5,9.5,8.5,20.5],B:[-27.5,-9.5,8.5,20.5],C:[9.5,27.5,8.5,20.5],D:[-27.5,-9.5,-8.5,8.5],E:[9.5,27.5,-8.5,8.5],F:[-27.5,-.5,-23.5,-8.5],G:[-.5,27.5,-23.5,-8.5],H:[-9.5,9.5,-8.5,8.5],W:[-47.5,-27.5,-3.5,20.5],V:[-47.5,-27.5,-23.5,-3.5],R:[27.5,47.5,2.5,20.5],Q:[27.5,47.5,-23.5,2.5],O:[-90,90,-90,90]};
 const roomOf=(x,z)=>{for(const k in RM){const r=RM[k];if(x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])return r;}return RM.O;};
-(function build(){
+const HWALLS=[{id:'sg',x:9.33,z:17.4,nx:-1,nz:0,cost:500,cell:11},{id:'smg',x:-9.33,z:17.4,nx:1,nz:0,cost:1000,cell:10},{id:'ar',x:-27.33,z:-2.6,nx:1,nz:0,cost:1500,cell:12},{id:'sr',x:27.33,z:4.6,nx:-1,nz:0,cost:1250,cell:13},{id:'lmg',x:-27.33,z:-12.5,nx:1,nz:0,cost:2250,cell:14}];
+const WALLS=[];
+const PERKS={tough:{n:'タフネス',d:'体力が2倍',cost:2500,x:28.1,z:16.6,nx:1,nz:0,c:[1,.32,.2],cell:15},rel:{n:'クイックリロード',d:'装填が2倍速',cost:3000,x:-28.1,z:10.6,nx:-1,nz:0,c:[.3,1,.35],cell:16},rapid:{n:'ラピッドファイア',d:'連射速度アップ',cost:2000,x:14.6,z:-22.9,nx:0,nz:1,c:[1,.7,.15],cell:17},rev:{n:'セカンドチャンス',d:'倒れても一度だけ復活',cost:500,x:-6.4,z:9.2,nx:0,nz:1,c:[.25,.7,1],cell:18}};
+const POWER={x:27.28,z:-12,nx:-1,nz:0},UPG={x:-8,z:-22.8,nx:0,nz:1,cost:5000},MBOX={x:6.2,z:-5.6,nx:0,nz:1,cost:950,st:0,t:0,id:null};
+const zCols=[],ZR=[];let zA=[0,0,0,0];
+const zEnd=()=>{ZR.push([zA[0],sI.length]);zCols.push(...cols.slice(zA[1]));for(const[a,i]of[[LIT,2],[LAMPS,3]])for(let k=zA[i];k<a.length;k++)a[k].zo=true;},zBeg=()=>{zA=[sI.length,cols.length,LIT.length,LAMPS.length];};   // things only the zombie mode uses
+function buildHospital(){
   /* ground */
   box(0,-1,0,300,1,300,K.grass,16,{nc:1,flat:1});
   box(0,0,28.4,104,.012,7,[.75,.75,.78],2,{nc:1,flat:1,uv:.22});for(const q of[-50.6,50.6])box(q,0,0,4.4,.010,62,[.75,.75,.78],2,{nc:1,flat:1,uv:.22});for(let i=-48;i<50;i+=5)box(i,.012,28.4,2.4,.004,.14,K.white,10,{nc:1,flat:1});
@@ -212,13 +218,8 @@ const roomOf=(x,z)=>{for(const k in RM){const r=RM[k];if(x>r[0]&&x<r[1]&&z>r[2]&
   ceilLamp(-22,0,RM.D,1,[.8,1,.92]);ceilLamp(-14,-3.5,RM.D,2,[.8,1,.92]);ceilLamp(15,0,RM.E,2);ceilLamp(23,-1,RM.E,1);
   ceilLamp(-9,-14,RM.F,2,[.8,1,.95]);ceilLamp(6,-14,RM.G,2,[1,.62,.32]);ceilLamp(21,-15,RM.G,1,[.75,.9,1]);
   light(8.4,1.1,-18.4,6,[3.2,1.1,.3],RM.G,0);light(5,1.1,-18.4,5,[2.4,.8,.2],RM.G,0);LAMPS.push({x:5,y:.8,z:-19.18,k:0,c:[1,.4,.1],s:.5},{x:8.4,y:.8,z:-19.18,k:0,c:[1,.4,.1],s:.5});
-})();
+WALLS.push(...HWALLS);zBeg();
 /* ---------- things you use: wall weapons, perk machines, power, upgrade bench, mystery locker ---------- */
-const WALLS=[{id:'sg',x:9.33,z:17.4,nx:-1,nz:0,cost:500,cell:11},{id:'smg',x:-9.33,z:17.4,nx:1,nz:0,cost:1000,cell:10},{id:'ar',x:-27.33,z:-2.6,nx:1,nz:0,cost:1500,cell:12},{id:'sr',x:27.33,z:4.6,nx:-1,nz:0,cost:1250,cell:13},{id:'lmg',x:-27.33,z:-12.5,nx:1,nz:0,cost:2250,cell:14}];
-const PERKS={tough:{n:'タフネス',d:'体力が2倍',cost:2500,x:28.1,z:16.6,nx:1,nz:0,c:[1,.32,.2],cell:15},rel:{n:'クイックリロード',d:'装填が2倍速',cost:3000,x:-28.1,z:10.6,nx:-1,nz:0,c:[.3,1,.35],cell:16},rapid:{n:'ラピッドファイア',d:'連射速度アップ',cost:2000,x:14.6,z:-22.9,nx:0,nz:1,c:[1,.7,.15],cell:17},rev:{n:'セカンドチャンス',d:'倒れても一度だけ復活',cost:500,x:-6.4,z:9.2,nx:0,nz:1,c:[.25,.7,1],cell:18}};
-const POWER={x:27.28,z:-12,nx:-1,nz:0},UPG={x:-8,z:-22.8,nx:0,nz:1,cost:5000},MBOX={x:6.2,z:-5.6,nx:0,nz:1,cost:950,st:0,t:0,id:null};
-const zCols=[],ZR=[];let zA=[sI.length,cols.length,LIT.length,LAMPS.length];
-const zEnd=()=>{ZR.push([zA[0],sI.length]);zCols.push(...cols.slice(zA[1]));for(const[a,i]of[[LIT,2],[LAMPS,3]])for(let k=zA[i];k<a.length;k++)a[k].zo=true;},zBeg=()=>{zA=[sI.length,cols.length,LIT.length,LAMPS.length];};   // things only the zombie mode uses
 for(const k in PERKS){const p=PERKS[k],X=p.nz!==0,w=.95,d=.75;for(const e of[-1,1]){const a=X?p.x+e*.36:p.x+p.nx*.39,b=X?p.z+p.nz*.39:p.z+e*.36;LAMPS.push({x:a,y:1.18,z:b,k:k==='rev'?0:1,c:p.c,s:.05,v:.62});}box(p.x,.05,p.z,X?w:d,1.9,X?d:w,p.c.map(v=>.14+v*.34),10);const f=.38;box(p.x+p.nx*f,.25,p.z+p.nz*f,X?w*.8:.03,.5,X?.03:w*.8,K.black,10,{nc:1});box(p.x+p.nx*f,.95,p.z+p.nz*f,X?.3:.05,.3,X?.05:.3,K.steel,10,{nc:1});sign(p.x+p.nx*.40,1.62,p.z+p.nz*.40,p.nx,p.nz,.88,.36,p.cell,[1.5,1.5,1.5]);box(p.x,1.95,p.z,X?w*.9:d*.9,.12,X?d*.9:w*.9,K.steel,10,{nc:1});
   light(p.x+p.nx*.9,1.5,p.z+p.nz*.9,5,p.c.map(v=>v*1.7),roomOf(p.x,p.z),1);}
 zEnd();
@@ -229,12 +230,14 @@ box(UPG.x,.05,UPG.z,2.2,1.0,1,K.dark,10);box(UPG.x,1.05,UPG.z,2.3,.08,1.1,K.stee
 box(MBOX.x,.04,MBOX.z,2,.62,.85,K.dwood,4,{uv:.5});for(const d of[-.7,0,.7])box(MBOX.x+d,.04,MBOX.z,.09,.64,.9,K.steel,10,{nc:1});light(MBOX.x,1.5,MBOX.z+.3,6,[.35,1.1,1.9],RM.H,0);
 
 zEnd();
+}
 /* static geometry, split into 11 m tiles so only what is near and in view gets drawn */
-const STAT=(()=>{const C=11,bins=new Map();let zi=0;for(let i=0;i<sI.length;i+=3){const zo=ZR.some(r=>i>=r[0]&&i<r[1]);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<3;k++){const v=sI[i+k]*12,x=sV[v],z=sV[v+2];x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}const key=(zo?'z':'')+(x1-x0>C||z1-z0>C?'all':Math.floor((x0+x1)/2/C)+','+Math.floor((z0+z1)/2/C));let b=bins.get(key);if(!b)bins.set(key,b={I:[],x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,all:key.endsWith('all'),zo});b.I.push(sI[i],sI[i+1],sI[i+2]);b.x0=Math.min(b.x0,x0);b.x1=Math.max(b.x1,x1);b.z0=Math.min(b.z0,z0);b.z1=Math.max(b.z1,z1);}
+let STAT=null;
+function buildStatic(){if(STAT){gl.deleteVertexArray(STAT.vao);for(const b of STAT.bufs)gl.deleteBuffer(b);}STAT=(()=>{const C=11,bins=new Map();let zi=0;for(let i=0;i<sI.length;i+=3){const zo=ZR.some(r=>i>=r[0]&&i<r[1]);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<3;k++){const v=sI[i+k]*12,x=sV[v],z=sV[v+2];x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}const key=(zo?'z':'')+(x1-x0>C||z1-z0>C?'all':Math.floor((x0+x1)/2/C)+','+Math.floor((z0+z1)/2/C));let b=bins.get(key);if(!b)bins.set(key,b={I:[],x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,all:key.endsWith('all'),zo});b.I.push(sI[i],sI[i+1],sI[i+2]);b.x0=Math.min(b.x0,x0);b.x1=Math.max(b.x1,x1);b.z0=Math.min(b.z0,z0);b.z1=Math.max(b.z1,z1);}
   const I=new Uint32Array(sI.length),tiles=[];let o=0;for(const b of bins.values()){I.set(b.I,o);tiles.push({o:o*4,n:b.I.length,cx:(b.x0+b.x1)/2,cz:(b.z0+b.z1)/2,r:Math.hypot(b.x1-b.x0,b.z1-b.z0)/2,all:b.all,zo:b.zo});o+=b.I.length;}
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sV),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,48,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,48,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,48,24);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,48,32);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return{vao,n:sI.length,tiles};})();
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return{vao,n:sI.length,tiles,bufs:[vb,ib]};})();}
 function drawStatic(far,half,fx,fz,all){gl.bindVertexArray(STAT.vao);for(const t of STAT.tiles){if(t.zo&&vsOn)continue;if(!all&&!t.all){const dx=t.cx-P.x,dz=t.cz-P.z,d=Math.hypot(dx,dz);if(d-t.r>far)continue;if(d>t.r+1){const a=Math.acos(clamp((dx*fx+dz*fz)/d,-1,1));if(a>half+Math.asin(Math.min(1,t.r/d)))continue;}}gl.drawElements(gl.TRIANGLES,t.n,gl.UNSIGNED_INT,t.o);}}
 
 /* ---------- collision / rays ---------- */
@@ -257,9 +260,8 @@ function los(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,d=Math.hypot(dx
 /* ---------- navigation: one distance field from the player, shared by every zombie ---------- */
 const NG=HW*2,NC=NG*NG,zb=new Uint8Array(NC),win=new Uint8Array(NC),DF=new Int32Array(NC);
 const ci=v=>clamp(Math.floor(v+HW),0,NG-1),cellAt=(x,z)=>ci(z)*NG+ci(x);
-function buildNav(){zb.fill(0);win.fill(0);for(let j=0;j<NG;j++)for(let i=0;i<NG;i++){const x=i+.5-HW,z=j+.5-HW;for(const c of cols)if(c[2]<1.6&&c[3]>.45&&x>c[0]-.34&&x<c[1]+.34&&z>c[4]-.34&&z<c[5]+.34){zb[j*NG+i]=1;break;}}
+function buildNav(){zb.fill(0);win.fill(0);for(let j=0;j<NG;j++)for(let i=0;i<NG;i++){const x=i+.5-HW,z=j+.5-HW;for(const c of cols)if(c[2]<1.6&&c[3]>.45&&x>c[0]-.36&&x<c[1]+.36&&z>c[4]-.36&&z<c[5]+.36){zb[j*NG+i]=1;break;}}
   for(const w of wins)for(const d of[-.5,.5]){const c=w.axis==='x'?cellAt(w.x+d,w.z):cellAt(w.x,w.z+d);zb[c]=0;win[c]=w.id+1;}}
-buildNav();
 function freeCell(x,z){const i=ci(x),j=ci(z);if(!zb[j*NG+i])return j*NG+i;let b=-1,bd=99;for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const a=i+di,c=j+dj;if(a<0||c<0||a>=NG||c>=NG||zb[c*NG+a]||win[c*NG+a])continue;const d=Math.hypot(a+.5-HW-x,c+.5-HW-z);if(d<bd){bd=d;b=c*NG+a;}}return b;}
 const BK=Array.from({length:128},()=>[]),INF=1e8;
 function flow(px,pz){DF.fill(INF);const s=freeCell(px,pz);if(s<0)return;DF[s]=0;for(const b of BK)b.length=0;BK[0].push(s);let left=1;
@@ -268,4 +270,4 @@ function flow(px,pz){DF.fill(INF);const s=freeCell(px,pz);if(s<0)return;DF[s]=0;
       if(di&&dj&&(win[n]||win[c]||zb[j*NG+a]||zb[e*NG+i]))continue;const g=d+(di&&dj?14:10)+(win[n]?55:0);if(g<DF[n]){DF[n]=g;BK[g&127].push(n);left++;}}}}}
 function gridClear(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/.3);for(let i=1;i<=n;i++){const t=i/n,c=cellAt(lerp(x0,x1,t),lerp(z0,z1,t));if(zb[c]||win[c])return false;}return true;}
 const ringCells=[],yardCells=[];
-for(let j=1;j<NG-1;j++)for(let i=1;i<NG-1;i++){const x=i+.5-HW,z=j+.5-HW,c=j*NG+i;if(zb[c]||win[c])continue;if(Math.abs(x)>48.6||z>22||z<-25){if(Math.abs(x)<52&&Math.abs(z)<32.5)ringCells.push(c);}else if(Math.abs(x)<8.5&&Math.abs(z)<7.5)yardCells.push(c);}
+function calcCells(){ringCells.length=yardCells.length=0;for(let j=1;j<NG-1;j++)for(let i=1;i<NG-1;i++){const x=i+.5-HW,z=j+.5-HW,c=j*NG+i;if(zb[c]||win[c])continue;if(Math.abs(x)>48.6||z>22||z<-25){if(Math.abs(x)<52&&Math.abs(z)<32.5)ringCells.push(c);}else if(Math.abs(x)<8.5&&Math.abs(z)<7.5)yardCells.push(c);}}

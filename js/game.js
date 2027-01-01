@@ -215,7 +215,7 @@ function updatePlayer(dt){
   const h=P.crouch?1.2:1.78;P.x+=P.vx*dt;P.z+=P.vz*dt;resolveXZ(P,.34,P.y+.45,P.y+h);for(const c of pcols){const cx=clamp(P.x,c[0],c[1]),cz=clamp(P.z,c[4],c[5]),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);if(d<.34&&d>1e-6){P.x=cx+dx/d*.34;P.z=cz+dz/d*.34;}}
   if((inp.jump||keys.Space)&&P.ground){P.vy=5.9;P.ground=false;P.slideT=0;if(P.crouch){P.crouch=false;$('bCr').classList.remove('on');}}inp.jump=false;
   P.vy-=18*dt;const feet=P.y;P.y+=P.vy*dt;const fl=Math.min(floorAt(P.x,P.z,.24,Math.max(feet,P.y)),2.6);
-  if(P.y+h>WH&&P.vy>0&&DFin(P.x,P.z)){P.vy=0;P.y=Math.min(P.y,WH-h);}
+  if(P.y+h>MAP.h&&P.vy>0&&inRoof(P.x,P.z)){P.vy=0;P.y=Math.min(P.y,MAP.h-h);}
   if(P.y<=fl){if(P.vy<-4){sStep(1.2);P.land=Math.min(.09,-P.vy*.011);}P.y=fl;P.vy=0;P.ground=true;}else P.ground=P.y-fl<.04&&P.vy<=0;
   P.eye=lerp(P.eye,P.slideT>0?.8:P.crouch?1.0:bodyCam?1.50:1.65,Math.min(1,dt*11));
   const sp=Math.hypot(P.vx,P.vz);

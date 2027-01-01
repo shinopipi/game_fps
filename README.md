@@ -1,4 +1,4 @@
-# YARD ZERO — 夜の廃病院
+# YARD ZERO
 
 ボディカメラ映像風の3D FPS。4対4の対人戦（相手はAI）とゾンビモード（WebGL2、外部ライブラリなし）。
 
@@ -10,5 +10,7 @@
 - `sw.js`, `manifest.webmanifest` ホーム画面アプリ用
 
 手元で動かすときは `python3 -m http.server` などで配信して開きます。
+
+マップは11種類（`js/world.js` が廃病院、`js/maps.js` がほかの10種類と切り替え処理）。ゾンビは廃病院専用です。追加マップの素材は `tools/mkphoto2.py` で作っています。
 
 床・壁・木・金属の写真素材は [Poly Haven](https://polyhaven.com)（CC0）のものです。`tools/mkphoto.py` で加工、室内の光は `tools/mkgi.py` で事前計算しています。

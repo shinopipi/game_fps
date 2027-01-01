@@ -19,14 +19,15 @@ def save(i,m,c=None,g=None,ns=1.):
     c=m.c if c is None else c; g=m.g if g is None else g; n=(m.n[...,:2]-.5)*ns+.5
     Image.fromarray((np.clip(c,0,1)*255).astype('uint8')).save(f'{OUT}ha{i}.jpg',quality=87,optimize=True); Image.fromarray((np.clip(np.dstack([n,g]),0,1)*255).astype('uint8')).save(f'{OUT}hn{i}.jpg',quality=82,subsampling=0,optimize=True)
 dirt=lambda c,t,col=(.16,.13,.10):c*(1-t[...,None])+np.array(col)*t[...,None]
-fl=M('floor_tiles_06'); save(0,fl,dirt(fl.c*np.array([.98,1.0,.96]),st(.5,.85,fbm(1.6,3,lo=2))*.35),np.clip(fl.g*1.15+.12,0,1),1.2)
 def wall(seed,roll,flip):
     up=(S-1-y)/S*3.4; wp=M('white_rough_plaster',roll,flip); cw=M('concrete_wall_003',(roll[1],roll[0]),not flip); pp=M('peeling_painted_wall',roll,flip); pl=M('plastered_wall_04',roll)
     base=mixm(pl,wp,st(.50,.66,fbm(1.7,seed,lo=2))); base=mixm(base,cw,st(.60,.72,fbm(1.6,seed+1,lo=2))*.8); base.c=tint(base.c,(.60,.585,.50),.35)
     da=mixm(pp,wp,st(.735,.765,fbm(1.6,seed+2,lo=3))); da.c=np.where((st(.735,.765,fbm(1.6,seed+2,lo=3))>.5)[...,None],tint(da.c,(.50,.49,.43),.5),tint(da.c,(.205,.315,.275),.12)); da.g=da.g+.12
     e=(fbm(1.2,seed+3)-.5)*.02; m=mixm(base,da,st(.004,-.004,up-1.25+e)); ln=st(.022,.014,np.abs(up-1.262)); m.c=m.c*(1-ln[...,None]*.75)
     c=m.c*(.90+.2*fbm(1.3,seed+4)[...,None]); dr=fbm(1.4,seed+5,sx=.5,sy=9); c=dirt(c,st(.52,.85,dr)*.5*st(.2,3.3,up),(.20,.16,.10)); c=dirt(c,(1-st(0,.45,up+.3*(fbm(1.1,seed+6)-.5)))*.75,(.09,.08,.07)); c=dirt(c,st(2.95,3.4,up)*.45,(.20,.16,.11)); return m,c
-for i,(sd,ro,fp) in {1:(11,(0,0),False),6:(51,(310,520),True)}.items(): m,c=wall(sd,ro,fp); save(i,m,c,None,1.25)
-# ceiling: lay-in panels cut from real plaster
-T=512; tx,ty=x%T,y%T; e=np.minimum(np.minimum(tx,T-1-tx),np.minimum(ty,T-1-ty)); gr=1-st(6,9,e); p=M('plastered_wall_04',(100,200)); d=M('dirty_concrete',(40,90)); m=mixm(p,d,.35*np.ones((S,S))); c=tint(m.c,(.56,.55,.50),.25); h=nd.gaussian_filter(np.random.default_rng(4).random((S,S)),1.4,mode='wrap'); h=(h-h.min())/(h.max()-h.min()); c=c*(1-.45*st(.36,.28,h)[...,None]); w=fbm(1.9,71,lo=2); c=dirt(c,st(.58,.86,w)*.38,(.27,.20,.12)); c=dirt(c,st(.02,0,np.abs(w-.70))*.35,(.20,.13,.06)); c=c*(1-gr[...,None])+np.array([.42,.42,.41])*gr[...,None]; c=dirt(c,st(14,9,e)*(1-gr)*.7,(.10,.09,.08)); save(2,m,c,m.g*.5+gr*.3,.8)
-m=M('dirty_concrete'); save(4,m,m.c*.92,m.g,1.2); m=M('garage_floor'); save(7,m,tint(m.c,(.33,.325,.31),.25),m.g+.08,1.3); m=M('old_planks_02'); save(8,m,np.clip(m.c*1.55,0,1),m.g,1.3); m=M('green_metal_rust'); save(9,m,tint(m.c,(.66,.66,.64),.10),m.g,1.1)
+if __name__=='__main__':
+    fl=M('floor_tiles_06'); save(0,fl,dirt(fl.c*np.array([.98,1.0,.96]),st(.5,.85,fbm(1.6,3,lo=2))*.35),np.clip(fl.g*1.15+.12,0,1),1.2)
+    for i,(sd,ro,fp) in {1:(11,(0,0),False),6:(51,(310,520),True)}.items(): m,c=wall(sd,ro,fp); save(i,m,c,None,1.25)
+    # ceiling: lay-in panels cut from real plaster
+    T=512; tx,ty=x%T,y%T; e=np.minimum(np.minimum(tx,T-1-tx),np.minimum(ty,T-1-ty)); gr=1-st(6,9,e); p=M('plastered_wall_04',(100,200)); d=M('dirty_concrete',(40,90)); m=mixm(p,d,.35*np.ones((S,S))); c=tint(m.c,(.56,.55,.50),.25); h=nd.gaussian_filter(np.random.default_rng(4).random((S,S)),1.4,mode='wrap'); h=(h-h.min())/(h.max()-h.min()); c=c*(1-.45*st(.36,.28,h)[...,None]); w=fbm(1.9,71,lo=2); c=dirt(c,st(.58,.86,w)*.38,(.27,.20,.12)); c=dirt(c,st(.02,0,np.abs(w-.70))*.35,(.20,.13,.06)); c=c*(1-gr[...,None])+np.array([.42,.42,.41])*gr[...,None]; c=dirt(c,st(14,9,e)*(1-gr)*.7,(.10,.09,.08)); save(2,m,c,m.g*.5+gr*.3,.8)
+    m=M('dirty_concrete'); save(4,m,m.c*.92,m.g,1.2); m=M('garage_floor'); save(7,m,tint(m.c,(.33,.325,.31),.25),m.g+.08,1.3); m=M('old_planks_02'); save(8,m,np.clip(m.c*1.55,0,1),m.g,1.3); m=M('green_metal_rust'); save(9,m,tint(m.c,(.66,.66,.64),.10),m.g,1.1)

@@ -6,12 +6,14 @@ const foesOf=t=>{const a=enemies.filter(e=>e.bot&&!e.dead&&e.team!==t);if(t===1&
 const chestY=a=>a===P?P.y+P.eye-.22:1.32-(a.cr||0)*.40;
 /* rooms to fight in */
 let inCells=[];
-function vsWorld(on){for(const c of zCols){const i=cols.indexOf(c);if(on&&i>=0)cols.splice(i,1);else if(!on&&i<0)cols.push(c);}if(on){for(const d of doors){if(!d.open){const i=cols.indexOf(d.c);if(i>=0)cols.splice(i,1);d.open=true;}d.t=1;}wins.forEach((w,i)=>w.boards=2+i%4);power=true;}buildNav();
-  inCells=[];for(let j=1;j<NG-1;j++)for(let i=1;i<NG-1;i++){const c=j*NG+i,x=i+.5-HW,z=j+.5-HW;if(!zb[c]&&!win[c]&&x>-47&&x<47&&z>-23&&z<20)inCells.push(c);}}
+function vsWorld(on){for(const c of zCols){const i=cols.indexOf(c);if(on&&i>=0)cols.splice(i,1);else if(!on&&i<0)cols.push(c);}if(on){for(const d of doors){if(!d.open){const i=cols.indexOf(d.c);if(i>=0)cols.splice(i,1);d.open=true;}d.t=1;}wins.forEach((w,i)=>w.boards=MAP.id==='hosp'?2+i%4:0);power=true;}buildNav();
+  inCells=[];const A=MAP.area;flow(MAP.start[0],MAP.start[1]);for(let j=1;j<NG-1;j++)for(let i=1;i<NG-1;i++){const c=j*NG+i,x=i+.5-HW,z=j+.5-HW;if(DF[c]<INF&&!zb[c]&&!win[c]&&x>A[0]&&x<A[1]&&z>A[2]&&z<A[3])inCells.push(c);}}
 const cx_=c=>c%NG+.5-HW,cz_=c=>((c/NG)|0)+.5-HW;
 /* A* over the same grid the zombies use */
 const aG=new Float32Array(NC),aFrom=new Int32Array(NC),aCl=new Uint8Array(NC);
-function findPath(sx,sz,tx,tz){const s=freeCell(sx,sz),t=freeCell(tx,tz);if(s<0||t<0)return[];if(s===t)return[{x:tx,z:tz}];aG.fill(1e9);aCl.fill(0);const hi=[],hf=[],ti=t%NG,tj=(t/NG)|0;
+/* nearest walkable cell that is not behind a wall */
+function startCell(x,z){const i=ci(x),j=ci(z),c0=j*NG+i;if(!zb[c0]&&!win[c0])return c0;let b=-1,bd=9;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const a=i+di,c=j+dj;if(a<0||c<0||a>=NG||c>=NG||zb[c*NG+a]||win[c*NG+a])continue;const dx=a+.5-HW-x,dz=c+.5-HW-z,d=Math.hypot(dx,dz);if(d<bd&&!rayWorld(x,.5,z,dx/d+1e-7,1e-7,dz/d+1e-7,d)){bd=d;b=c*NG+a;}}return b<0?freeCell(x,z):b;}
+function findPath(sx,sz,tx,tz){const s=startCell(sx,sz),t=freeCell(tx,tz);if(s<0||t<0)return[];if(s===t)return[{x:tx,z:tz}];aG.fill(1e9);aCl.fill(0);const hi=[],hf=[],ti=t%NG,tj=(t/NG)|0;
   const push=(i,f)=>{let k=hi.length;hi.push(i);hf.push(f);while(k>0){const p=(k-1)>>1;if(hf[p]<=f)break;hi[k]=hi[p];hf[k]=hf[p];k=p;}hi[k]=i;hf[k]=f;},pop=()=>{const top=hi[0],li=hi.pop(),lf=hf.pop(),n=hi.length;if(n){let k=0;for(;;){let c=k*2+1;if(c>=n)break;if(c+1<n&&hf[c+1]<hf[c])c++;if(hf[c]>=lf)break;hi[k]=hi[c];hf[k]=hf[c];k=c;}hi[k]=li;hf[k]=lf;}return top;};
   aG[s]=0;aFrom[s]=-1;push(s,0);let ok=false;while(hi.length){const c=pop();if(c===t){ok=true;break;}if(aCl[c])continue;aCl[c]=1;const i=c%NG,j=(c/NG)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=NG||b>=NG)continue;const n=b*NG+a;if(zb[n]||win[n]||aCl[n]||di&&dj&&(zb[j*NG+a]||zb[b*NG+i]))continue;const g=aG[c]+(di&&dj?1.414:1);if(g<aG[n]){aG[n]=g;aFrom[n]=c;push(n,g+Math.hypot(a-ti,b-tj));}}}
   if(!ok)return[];const o=[];for(let c=t;c!==-1;c=aFrom[c])o.push({x:cx_(c),z:cz_(c)});return o.reverse();}
@@ -49,7 +51,7 @@ function updateBot(e,dt){e.t+=dt;e.fl=Math.max(0,e.fl-dt*3);e.kick=Math.max(0,(e
     else if(e.rel<=0&&e.fT<=0&&Math.abs(off)<.14&&e.seeT>.22/e.skill){if(e.burst<=0)e.burst=e.gun==='sg'?1:3+Math.random()*(d<9?7:4)|0;botShot(e,a);if(--e.burst>0)e.fT=WP[e.gun].int*1.15;else e.fT=(e.gun==='sg'?.9:rnd(.28,.75))*(d>18?1.4:1)/e.skill;}}
   else{e.seeT=0;e.wantCr=0;if(e.mag<WP[e.gun].mag*.4&&e.rel<=0)e.rel=WP[e.gun].rel;if(e.last&&time-e.last.t<9){if(!go(e.last.x,e.last.z,e.spd*.85)){e.last=null;e.goal=null;e.scan=rnd(.8,2);}}
     else if(e.scan>0){e.scan-=dt;wy=e.yaw+Math.sin(e.t*1.7+e.seed)*.9;}
-    else{if(!e.goal){const f=foesOf(e.team),t=f.length&&Math.random()<.6?f[Math.random()*f.length|0]:null,c=t?freeCell(clamp(t.x+rnd(-7,7),-46,46),clamp(t.z+rnd(-7,7),-22,19)):inCells[Math.random()*inCells.length|0];e.goal=c<0||win[c]?null:{x:cx_(c),z:cz_(c)};e.pathT=0;}if(e.goal&&!go(e.goal.x,e.goal.z,e.spd*.8)){e.goal=null;if(Math.random()<.5)e.scan=rnd(.5,1.6);}}
+    else{if(!e.goal){const f=foesOf(e.team),t=f.length&&Math.random()<.6?f[Math.random()*f.length|0]:null,c=t?freeCell(clamp(t.x+rnd(-7,7),MAP.area[0]+1,MAP.area[1]-1),clamp(t.z+rnd(-7,7),MAP.area[2]+1,MAP.area[3]-1)):inCells[Math.random()*inCells.length|0];e.goal=c<0||win[c]?null:{x:cx_(c),z:cz_(c)};e.pathT=0;}if(e.goal&&!go(e.goal.x,e.goal.z,e.spd*.8)){e.goal=null;if(Math.random()<.5)e.scan=rnd(.5,1.6);}}
     if(spd)wy=Math.atan2(-mvx,-mvz);}
   e.cr=lerp(e.cr,e.wantCr,Math.min(1,dt*6));e.pit=lerp(e.pit,pit,Math.min(1,dt*9));e.rdy=lerp(e.rdy,a||e.last?1:0,Math.min(1,dt*6));turn(e,wy,dt*(a?6.5*Math.min(1.3,e.skill):4.5));if(e.cr>.4)spd*=.3;if(e.fl>.5)spd*=.6;
   const ox=e.x,oz=e.z,ml=Math.hypot(mvx,mvz);e.vx=lerp(e.vx||0,ml?mvx/ml*spd:0,Math.min(1,dt*9));e.vz=lerp(e.vz||0,ml?mvz/ml*spd:0,Math.min(1,dt*9));e.x+=e.vx*dt;e.z+=e.vz*dt;
