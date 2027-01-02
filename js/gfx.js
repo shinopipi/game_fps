@@ -176,7 +176,9 @@ const FS_AO=`#version 300 es
 precision highp float;in vec2 vUV;out vec4 o;uniform highp sampler2D uZ;uniform vec4 uPj;
 float lz(vec2 u){float z=texture(uZ,u).r*2.-1.;return uPj.w/(z+uPj.z);}
 vec3 vp(vec2 u){vec2 S=vec2(textureSize(uZ,0));u=(floor(u*S*.999999)+.5)/S;float z=lz(u);return vec3((u*2.-1.)*uPj.xy*z,-z);}
-void main(){vec3 p=vp(vUV);if(-p.z>45.){o=vec4(1.);return;}vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+void main(){vec3 p=vp(vUV);if(-p.z>45.){o=vec4(1.);return;}vec2 e=2./vec2(textureSize(uZ,0));vec3 l=p-vp(vUV-vec2(e.x,0.)),r=vp(vUV+vec2(e.x,0.))-p,d_=p-vp(vUV-vec2(0.,e.y)),u_=vp(vUV+vec2(0.,e.y))-p;
+ vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(d_.z)<abs(u_.z)?d_:u_));     // true neighbours, so no stripes at any resolution
+ 
  ivec2 ip=ivec2(gl_FragCoord.xy)&3;float a=(float((ip.x*5+ip.y*11+ip.x*ip.y*6)&15)+.5)*.3927;float R=.75,s=0.;vec2 rs=R/(uPj.xy*-p.z)*.5;rs=min(rs,vec2(.16));
  for(int i=0;i<9;i++){float k=(float(i)+.5)/9.,t=a+float(i)*2.4;vec3 d=vp(vUV+vec2(cos(t),sin(t))*rs*k)-p;float l2=dot(d,d);s+=max(0.,dot(d,n)-.018*-p.z*.25)/(l2+.012)*smoothstep(R*R*2.2,0.,l2);}
  o=vec4(vec3(clamp(1.-s*.095,.34,1.)),1.);}`;
